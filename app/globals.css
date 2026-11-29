@@ -2717,16 +2717,14 @@ button {
   font-weight: 600;
 }
 
-/* ---------- Homepage videos strip: always exactly two rows ---------- */
+/* ---------- Homepage videos strip: one card per platform (up to six) ---------- */
 .home-social-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .home-social-more { display: flex; justify-content: center; margin-top: 28px; }
 @media (max-width: 1000px) {
   .home-social-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .home-social-grid > :nth-child(n + 5) { display: none; }
 }
 @media (max-width: 640px) {
   .home-social-grid { grid-template-columns: minmax(0, 1fr); }
-  .home-social-grid > :nth-child(n + 3) { display: none; }
 }
 
 /* ---------- Click-to-load social embeds ---------- */
@@ -2746,6 +2744,9 @@ button {
 }
 .social-facade-instagram { background: linear-gradient(135deg, #833ab4, #fd1d1d 55%, #fcb045); }
 .social-facade-facebook { background: linear-gradient(135deg, #1877f2, #0b3a8c); }
+.social-facade-tiktok { background: linear-gradient(135deg, #010101, #1f1f1f 55%, #25f4ee33); }
+.social-facade-linkedin { background: linear-gradient(135deg, #0a66c2, #084a8c); }
+.social-facade-x { background: linear-gradient(135deg, #111, #333); }
 .social-facade img {
   position: absolute;
   inset: 0;

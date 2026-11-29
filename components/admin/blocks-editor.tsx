@@ -350,7 +350,7 @@ const blocks: BlockDef[] = [
     key: "social",
     title: "Videos & social",
     description:
-      "Paste links to your Instagram posts and reels, YouTube videos and shorts, and Facebook posts and videos. They appear on /seo-videos. Posts must be public. Other links show as a simple link card.",
+      "Paste links to your Facebook, Instagram, TikTok, LinkedIn, YouTube and X posts. The six homepage fields show one post per platform on the homepage; the list at the bottom fills /seo-videos. Posts must be public. Other links show as a simple link card.",
     fallback: fallbackSocialFeed as unknown as Record<string, unknown>,
     fields: [
       { key: "h-seo", label: "Page and search", type: "heading" },
@@ -361,6 +361,12 @@ const blocks: BlockDef[] = [
       { key: "intro", label: "Intro", type: "textarea", rows: 3 },
       { key: "h-home", label: "Homepage strip (shown right after the top section, two rows, with a More button to /seo-videos)", type: "heading" },
       { key: "showOnHome", label: "Show the videos strip on the homepage", type: "toggle" },
+      { key: "homeFacebook", label: "Homepage: Facebook post or video link (empty = first Facebook post in the list below)", type: "text" },
+      { key: "homeInstagram", label: "Homepage: Instagram post or reel link", type: "text" },
+      { key: "homeTiktok", label: "Homepage: TikTok video link (full link, tiktok.com/@name/video/…)", type: "text" },
+      { key: "homeLinkedin", label: "Homepage: LinkedIn post link", type: "text" },
+      { key: "homeYoutube", label: "Homepage: YouTube video or short link", type: "text" },
+      { key: "homeX", label: "Homepage: X post link (x.com/name/status/…)", type: "text" },
       { key: "homeKicker", label: "Strip kicker", type: "text" },
       { key: "homeTitle", label: "Strip heading", type: "text" },
       { key: "homeButtonLabel", label: "More button label", type: "text" },

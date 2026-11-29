@@ -16,7 +16,7 @@ import { PostCard } from "@/components/post-card";
 import { FaqSection } from "@/components/faq-section";
 import { CtaBand } from "@/components/sections";
 import { SocialCard } from "@/components/social-card";
-import { VIDEOS_PATH } from "@/lib/social-embed";
+import { VIDEOS_PATH, homeSlots } from "@/lib/social-embed";
 
 export const revalidate = 120;
 
@@ -78,8 +78,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Latest videos and social posts: two rows (CSS shows 6 / 4 / 2 by screen width) */}
-      {social.showOnHome && social.items.length > 0 && (
+      {/* Videos strip: one slot per platform (Facebook, Instagram, TikTok, LinkedIn, YouTube, X) */}
+      {social.showOnHome && homeSlots(social).length > 0 && (
         <section className="section home-social">
           <div className="container">
             <div className="section-head section-head-row">
@@ -89,8 +89,8 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="social-grid home-social-grid">
-              {social.items.slice(0, 6).map((item, i) => (
-                <SocialCard key={item.url + i} url={item.url} title={item.title} />
+              {homeSlots(social).map((slot) => (
+                <SocialCard key={slot.key} url={slot.url} title={slot.title || slot.name} compact />
               ))}
             </div>
             <div className="home-social-more">

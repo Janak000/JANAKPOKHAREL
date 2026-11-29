@@ -258,6 +258,13 @@ export type SocialFeed = {
   faqs: { question: string; answer: string }[];
   /** Homepage strip right after the hero. */
   showOnHome: boolean;
+  /** One post link per platform for the homepage strip. Empty = first post of that platform. */
+  homeFacebook: string;
+  homeInstagram: string;
+  homeTiktok: string;
+  homeLinkedin: string;
+  homeYoutube: string;
+  homeX: string;
   homeKicker: string;
   homeTitle: string;
   homeButtonLabel: string;
