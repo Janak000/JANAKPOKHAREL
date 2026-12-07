@@ -19,6 +19,9 @@ const vitals: Source = { label: "Understanding Core Web Vitals, Google Search Ce
 const crawl: Source = { label: "Crawl budget management, Google Search Central", url: `${G}/crawling-indexing/large-site-managing-crawl-budget` };
 const aiFeatures: Source = { label: "AI features and your website, Google Search Central", url: `${G}/appearance/ai-features` };
 const qualityScore: Source = { label: "About Quality Score for Search campaigns, Google Ads Help", url: "https://support.google.com/google-ads/answer/6167118" };
+const smartBidding: Source = { label: "About Smart Bidding, Google Ads Help", url: "https://support.google.com/google-ads/answer/7065882" };
+const conversions: Source = { label: "About conversion measurement, Google Ads Help", url: "https://support.google.com/google-ads/answer/1722022" };
+const metaPricing: Source = { label: "Facebook and Instagram ads pricing and cost: an overview, Meta for Business", url: "https://www.facebook.com/business/ads/pricing" };
 const gbp: Source = { label: "Tips to improve your local ranking on Google, Business Profile Help", url: "https://support.google.com/business/answer/7091" };
 
 
@@ -34,6 +37,10 @@ export const defaultSourceRows: SourceRow[] = [
   { page: "advanced-seo", ...structured },
   { page: "advanced-seo", ...aiFeatures },
   { page: "google-ads-ppc", ...qualityScore },
+  { page: "google-ads-ppc", ...smartBidding },
+  { page: "google-ads-ppc", ...conversions },
+  { page: "facebook-ads-cost-nepal", ...metaPricing },
+  { page: "facebook-ads-cost-nepal", ...conversions },
   { page: "digital-marketing-nepal", ...starter },
   { page: "digital-marketing-nepal", ...helpful },
   { page: "digital-marketing-agency-nepal", ...starter },
@@ -65,6 +72,7 @@ export const defaultSourceRows: SourceRow[] = [
   { page: "shopify-seo-nepal", ...vitals },
   { page: "shopify-seo-nepal", ...structured },
   { page: "google-ads-cost-nepal", ...qualityScore },
+  { page: "google-ads-cost-nepal", ...smartBidding },
   { page: "hire-seo-ads-freelancer", ...starter },
   { page: "hire-seo-ads-freelancer", ...qualityScore },
 ];
