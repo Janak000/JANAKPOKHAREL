@@ -874,6 +874,18 @@ export const fallbackPageLinks: PageLinks = {
   sourcesHeading: "Sources and further reading",
   sources: defaultSourceRows,
   relatedServices: defaultRelatedServices,
+  categoryIntros: [
+    {
+      category: "seo-strategy",
+      intro:
+        "Guides on choosing, pricing and running SEO in Nepal and abroad: what an SEO expert should deliver, what SEO costs, how to judge an agency or freelancer, and how to fix local search for a business. Each article answers one question in plain language and links to the services behind it, such as [SEO services in Nepal](/services/seo-services-nepal) and [Technical SEO](/services/technical-seo). Google's own [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) is a good companion read.",
+    },
+    {
+      category: "paid-media",
+      intro:
+        "Plain-language guides on what Meta Ads and Google Ads cost in Nepal, whether paid ads are worth it, and how they compare with SEO. Read these before you set a budget, then see [Meta Ads](/services/meta-ads) and [Google Ads and PPC](/services/google-ads-ppc) if you want help running them.",
+    },
+  ],
 };
 
 export const fallbackFooter: FooterContent = {

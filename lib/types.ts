@@ -228,6 +228,8 @@ export type PageLinks = {
   sources: { page: string; label: string; url: string }[];
   /** post = a post slug; services = comma-separated service slugs, most relevant first */
   relatedServices: { post: string; services: string }[];
+  /** Intro text (Markdown) shown on a blog category page. category = the category slug, e.g. seo-strategy */
+  categoryIntros: { category: string; intro: string }[];
 };
 
 /** Editable footer. Empty/missing values fall back to the built-in footer. */

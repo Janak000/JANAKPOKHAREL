@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getPosts, getServices, getSocialFeed, absoluteUrl } from "@/lib/cms";
+import { getPosts, getServices, getSocialFeed, absoluteUrl, categorySlug, MIN_POSTS_TO_INDEX_CATEGORY } from "@/lib/cms";
 import { VIDEOS_PATH } from "@/lib/social-embed";
 
 export const revalidate = 3600;
@@ -43,5 +43,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(p.updatedAt),
   }));
 
-  return [...staticPages, ...servicePages, ...postPages];
+  // Category pages with enough posts are real topic hubs and are indexed; thin ones are not listed.
+  const byCategory = new Map<string, number[]>();
+  for (const p of posts) {
+    const k = categorySlug(p.category);
+    byCategory.set(k, [...(byCategory.get(k) ?? []), +new Date(p.updatedAt)]);
+  }
+  const categoryPages: MetadataRoute.Sitemap = [...byCategory.entries()]
+    .filter(([, dates]) => dates.length >= MIN_POSTS_TO_INDEX_CATEGORY)
+    .map(([slug, dates]) => ({
+      url: absoluteUrl(`/blog/category/${slug}`),
+      lastModified: new Date(Math.max(...dates)),
+    }));
+
+  return [...staticPages, ...servicePages, ...postPages, ...categoryPages];
 }
