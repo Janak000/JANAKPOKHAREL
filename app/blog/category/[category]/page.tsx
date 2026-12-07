@@ -4,9 +4,12 @@ import { notFound } from "next/navigation";
 import {
   getCategories,
   getPostsByCategory,
+  getPageLinks,
   absoluteUrl,
   categorySlug,
+  MIN_POSTS_TO_INDEX_CATEGORY,
 } from "@/lib/cms";
+import { Markdown } from "@/components/markdown";
 import { PostCard } from "@/components/post-card";
 import { JsonLd } from "@/components/json-ld";
 
@@ -19,25 +22,58 @@ export async function generateStaticParams() {
   return categories.map((c) => ({ category: categorySlug(c) }));
 }
 
+function plain(md: string) {
+  return md.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim();
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category } = await params;
-  const result = await getPostsByCategory(category);
+  const [result, links] = await Promise.all([getPostsByCategory(category), getPageLinks()]);
   if (!result) return { title: "Category not found" };
+  const intro = links.categoryIntros.find((c) => c.category.trim() === category)?.intro;
+  const title = `${result.category} Guides and Articles | Janak Pokharel`;
+  const description = intro
+    ? plain(intro).slice(0, 155).replace(/\s+\S*$/, "") + "."
+    : `All articles about ${result.category.toLowerCase()}, practical strategies and guides by Janak Pokharel.`;
   return {
-    title: `${result.category} Articles`,
-    description: `All articles about ${result.category.toLowerCase()}, practical strategies and guides by Janak Pokharel.`,
+    title,
+    description,
     alternates: { canonical: `/blog/category/${category}` },
-    robots: { index: false, follow: true },
+    // Thin listings (one or two posts) stay out of the index; real topic hubs are indexed.
+    robots:
+      result.posts.length >= MIN_POSTS_TO_INDEX_CATEGORY
+        ? undefined
+        : { index: false, follow: true },
+    openGraph: { title, description, url: absoluteUrl(`/blog/category/${category}`) },
   };
 }
 
 export default async function CategoryPage({ params }: Props) {
   const { category } = await params;
-  const [result, categories] = await Promise.all([
+  const [result, categories, links] = await Promise.all([
     getPostsByCategory(category),
     getCategories(),
+    getPageLinks(),
   ]);
   if (!result) notFound();
+  const intro = links.categoryIntros.find((c) => c.category.trim() === category)?.intro;
+
+  const collectionLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: `${result.category} Guides and Articles`,
+    url: absoluteUrl(`/blog/category/${category}`),
+    about: { "@id": `${absoluteUrl("/")}#person` },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: result.posts.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: absoluteUrl(`/blog/${p.slug}`),
+        name: p.title,
+      })),
+    },
+  };
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -57,6 +93,7 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <>
       <JsonLd data={breadcrumbLd} />
+      <JsonLd data={collectionLd} />
       <section className="page-hero">
         <div className="container">
           <nav className="breadcrumbs" aria-label="Breadcrumb">
@@ -91,6 +128,11 @@ export default async function CategoryPage({ params }: Props) {
               </Link>
             ))}
           </div>
+          {intro && (
+            <div className="category-intro">
+              <Markdown content={intro} />
+            </div>
+          )}
           <h2 className="sr-only">Articles in {result.category}</h2>
           <div className="post-grid">
             {result.posts.map((post) => (

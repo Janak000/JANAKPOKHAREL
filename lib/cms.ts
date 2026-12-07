@@ -136,6 +136,7 @@ export async function getPageLinks(): Promise<PageLinks> {
       (r) => r?.page?.trim() && r?.label?.trim() && /^https?:\/\//i.test(r?.url?.trim() ?? "")
     ),
     relatedServices: (d.relatedServices ?? []).filter((r) => r?.post?.trim() && r?.services?.trim()),
+    categoryIntros: (d.categoryIntros ?? fallbackPageLinks.categoryIntros).filter((r) => r?.category?.trim() && r?.intro?.trim()),
   };
 }
 
@@ -425,3 +426,6 @@ export function siteUrl(): string {
 export function absoluteUrl(path: string): string {
   return `${siteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
 }
+
+/** A category page is only worth indexing once it lists enough articles. */
+export const MIN_POSTS_TO_INDEX_CATEGORY = 3;
