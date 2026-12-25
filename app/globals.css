@@ -996,6 +996,11 @@ button {
   font-size: 15px;
 }
 
+/* Grid items refuse to shrink below their content unless told to. */
+.article-layout > * {
+  min-width: 0;
+}
+
 /* Wide tables scroll inside their own box instead of widening the page. */
 @media (max-width: 760px) {
   .prose table {
