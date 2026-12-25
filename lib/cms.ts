@@ -105,6 +105,47 @@ async function getBlock<T>(key: string, fallback: T): Promise<T> {
   return fallback;
 }
 
+/**
+ * Profile links pasted from a phone carry share and tracking parameters
+ * (Facebook's ?mibextid=...&share_url=...). Search engines match profiles by
+ * URL, so keep only the profile address. profile.php needs its id parameter.
+ */
+export function cleanProfileUrl(url: string): string {
+  try {
+    const u = new URL(url.trim());
+    const id = u.pathname.endsWith("/profile.php") ? u.searchParams.get("id") : null;
+    return `${u.origin}${u.pathname}${id ? `?id=${encodeURIComponent(id)}` : ""}`;
+  } catch {
+    return url;
+  }
+}
+
+const PROFILE_HOSTS =
+  /(^|\.)(facebook|linkedin|youtube|instagram|tiktok|x|twitter|threads|github|pinterest)\.(com|net)$/i;
+
+/** The owner's public profiles, for schema.org sameAs: real profiles only, no duplicates. */
+export function profileUrls(settings: SiteSettings, socials: { url: string }[]): string[] {
+  const all = [settings.facebook, settings.linkedin, ...socials.map((s) => s.url)]
+    .filter((u) => /^https?:\/\//i.test(u?.trim() ?? ""))
+    .map(cleanProfileUrl);
+  const seen = new Set<string>();
+  return all.filter((u) => {
+    let host = "";
+    try {
+      const parsed = new URL(u);
+      host = parsed.hostname;
+      // Single posts, videos and share links are not profiles.
+      if (/^\/($|watch|share|sharer|p\/|reel\/|shorts\/)/i.test(parsed.pathname)) return false;
+    } catch {
+      return false;
+    }
+    const key = u.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "").toLowerCase();
+    if (!PROFILE_HOSTS.test(host) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export async function getSettings(): Promise<SiteSettings> {
   const settings = await getBlock("settings", fallbackSettings);
 
@@ -124,6 +165,13 @@ export async function getSettings(): Promise<SiteSettings> {
     tagline: clean(settings.tagline),
     description: clean(settings.description),
     location: clean(settings.location),
+    facebook: cleanProfileUrl(settings.facebook ?? ""),
+    linkedin: cleanProfileUrl(settings.linkedin ?? ""),
+    // A field saved blank in the CMS overrides the default, so restore it:
+    // a blank image makes og:image point at the home page, and a blank GA4 ID
+    // would silently stop lead tracking.
+    ogImage: settings.ogImage?.trim() || fallbackSettings.ogImage,
+    gaId: settings.gaId?.trim() || fallbackSettings.gaId,
   };
 }
 
@@ -424,6 +472,9 @@ export function siteUrl(): string {
 }
 
 export function absoluteUrl(path: string): string {
+  // Cover images are stored as full Supabase URLs. Prefixing those with the
+  // site address produced a broken image link in the article JSON-LD.
+  if (/^https?:\/\//i.test(path)) return path;
   return `${siteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
 }
 

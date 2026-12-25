@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "./icon";
+import { trackEvent } from "@/lib/track";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -23,6 +24,9 @@ export function ContactForm() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Something went wrong.");
+      // Only after the server accepted it, so failed sends never count as leads.
+      // The API also answers ok to bots that fill the hidden field: skip those.
+      if (!data.website) trackEvent("generate_lead", { form_id: "contact", lead_topic: String(data.topic ?? "") });
       setStatus("sent");
       form.reset();
     } catch (err) {

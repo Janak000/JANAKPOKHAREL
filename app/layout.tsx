@@ -5,7 +5,8 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ChromeGate } from "@/components/chrome-gate";
 import { JsonLd } from "@/components/json-ld";
-import { getSettings, getServices, getPosts, getFooter, getSocialFeed, siteUrl, absoluteUrl } from "@/lib/cms";
+import { LeadTracker } from "@/components/lead-tracker";
+import { getSettings, getServices, getPosts, getFooter, getSocialFeed, profileUrls, siteUrl, absoluteUrl } from "@/lib/cms";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -95,6 +96,8 @@ export default async function RootLayout({
     getSocialFeed(),
   ]);
 
+  const profiles = profileUrls(settings, footer.socials);
+
   const personLd = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -112,7 +115,7 @@ export default async function RootLayout({
       addressLocality: "Kathmandu",
       addressCountry: "NP",
     },
-    sameAs: [settings.facebook, settings.linkedin],
+    sameAs: profiles,
     knowsAbout: [
       "Search Engine Optimization",
       "Meta Ads",
@@ -157,13 +160,17 @@ export default async function RootLayout({
       addressRegion: "Bagmati",
       addressCountry: "NP",
     },
-    sameAs: [settings.facebook, settings.linkedin],
+    sameAs: profiles,
   };
 
   const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
 
   return (
-    <html lang="en" className={`${inter.variable} ${sora.variable}`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${sora.variable}`}
+      data-ga-id={settings.gaId}
+    >
       <body>
         {/* React hoists these resource hints into <head> */}
         {supabaseOrigin && (
@@ -205,6 +212,7 @@ export default async function RootLayout({
             posts={posts.map((p) => ({ slug: p.slug, title: p.title }))}
             hasSocial={social.items.length > 0}
           />
+          <LeadTracker />
         </ChromeGate>
       </body>
     </html>
