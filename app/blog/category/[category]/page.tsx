@@ -5,6 +5,7 @@ import {
   getCategories,
   getPostsByCategory,
   getPageLinks,
+  getSettings,
   absoluteUrl,
   categorySlug,
   MIN_POSTS_TO_INDEX_CATEGORY,
@@ -28,7 +29,11 @@ function plain(md: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category } = await params;
-  const [result, links] = await Promise.all([getPostsByCategory(category), getPageLinks()]);
+  const [result, links, settings] = await Promise.all([
+    getPostsByCategory(category),
+    getPageLinks(),
+    getSettings(),
+  ]);
   if (!result) return { title: "Category not found" };
   const intro = links.categoryIntros.find((c) => c.category.trim() === category)?.intro;
   const title = `${result.category} Guides and Articles | Janak Pokharel`;
@@ -44,7 +49,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       result.posts.length >= MIN_POSTS_TO_INDEX_CATEGORY
         ? undefined
         : { index: false, follow: true },
-    openGraph: { title, description, url: absoluteUrl(`/blog/category/${category}`) },
+    openGraph: {
+      type: "website",
+      siteName: settings.name,
+      locale: "en_US",
+      title,
+      description,
+      url: absoluteUrl(`/blog/category/${category}`),
+      // A page-level openGraph replaces the layout's, image included.
+      images: [{ url: settings.ogImage, width: 1200, height: 630, alt: settings.name }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [settings.ogImage] },
   };
 }
 

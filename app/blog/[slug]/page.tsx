@@ -62,11 +62,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       modifiedTime: post.updatedAt,
       authors: [settings.name],
       tags: post.tags,
-      // Fall back to the site OG image: no post has a cover yet, and an
-      // undefined images array meant every shared post rendered a blank card.
+      // Posts without a cover get a card with their own title on it. The
+      // twitter image is filled from this one.
       images: post.coverImage
         ? [{ url: post.coverImage }]
-        : [{ url: settings.ogImage, width: 1200, height: 630, alt: settings.name }],
+        : [{ url: `/share-image/${post.slug}`, width: 1200, height: 630, alt: post.title }],
     },
     twitter: {
       card: "summary_large_image",
@@ -113,9 +113,7 @@ export default async function BlogPostPage({ params }: Props) {
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     inLanguage: "en",
-    image: post.coverImage
-      ? absoluteUrl(post.coverImage)
-      : absoluteUrl(settings.ogImage),
+    image: absoluteUrl(post.coverImage || `/share-image/${post.slug}`),
     author: {
       "@type": "Person",
       "@id": `${absoluteUrl("/")}#person`,
