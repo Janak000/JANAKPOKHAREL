@@ -977,6 +977,8 @@ button {
 }
 
 .prose img {
+  /* Images with width/height attributes were stretched to the attribute height. */
+  height: auto;
   border-radius: var(--radius-sm);
   margin: 24px 0;
 }
@@ -992,6 +994,14 @@ button {
   border-collapse: collapse;
   margin: 24px 0;
   font-size: 15px;
+}
+
+/* Wide tables scroll inside their own box instead of widening the page. */
+@media (max-width: 760px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
 }
 
 .prose th, .prose td {
