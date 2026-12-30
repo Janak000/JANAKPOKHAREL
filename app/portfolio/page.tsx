@@ -8,6 +8,13 @@ import { CtaBand, SectionNote } from "@/components/sections";
 
 export const revalidate = 120;
 
+/** Client websites linked from their project card, keyed by the project title in the CMS. */
+const PROJECT_SITES: Record<string, string> = {
+  "Corvian Advisory": "https://corvianadvisory.com/",
+};
+/** Titles typed in the CMS can hold extra spaces, so collapse them before the lookup. */
+const projectSite = (title: string) => PROJECT_SITES[title.replace(/\s+/g, " ").trim()];
+
 export async function generateMetadata(): Promise<Metadata> {
   const [settings, page] = await Promise.all([getSettings(), getPortfolioPage()]);
   return {
@@ -52,6 +59,9 @@ export default async function PortfolioPage() {
           about: p.category,
           description: p.description,
           keywords: p.tags.join(", "),
+          ...(projectSite(p.title) && {
+            mentions: { "@type": "Organization", name: p.title, url: projectSite(p.title) },
+          }),
         },
       })),
     },
@@ -92,7 +102,15 @@ export default async function PortfolioPage() {
                 </div>
                 <div className="project-body">
                   <span className="project-category">{project.category}</span>
-                  <h3>{project.title}</h3>
+                  <h3>
+                    {projectSite(project.title) ? (
+                      <a href={projectSite(project.title)} target="_blank" rel="noopener noreferrer">
+                        {project.title}
+                      </a>
+                    ) : (
+                      project.title
+                    )}
+                  </h3>
                   <p>{project.description}</p>
                   <div className="project-tags">
                     {project.tags.map((tag) => (
